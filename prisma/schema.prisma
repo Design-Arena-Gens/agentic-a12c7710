@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  name         String
+  company      String?
+  email        String
+  phone        String?
+  status       String   @default("NEW")
+  emailSentAt  DateTime?
+  respondedAt  DateTime?
+  callQueuedAt DateTime?
+  callMadeAt   DateTime?
+  responseToken String @unique
+  emails       EmailLog[]
+  calls        CallLog[]
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id])
+  leadId    String
+  subject   String
+  body      String
+  providerId String?
+}
+
+model CallLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  lead       Lead     @relation(fields: [leadId], references: [id])
+  leadId     String
+  status     String
+  providerId String?
+}
